@@ -27,7 +27,6 @@ st.markdown("""
 @st.cache_resource
 def train_models():
     df = pd.read_csv('house_price_train_dataset.csv')
-
     if 'Distance_km' in df.columns:
         df.rename(columns={'Distance_km': 'Distance_from_CityCentre_km'}, inplace=True)
 
