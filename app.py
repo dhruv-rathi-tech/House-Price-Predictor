@@ -6,6 +6,7 @@ from sklearn.preprocessing import LabelEncoder
 from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.metrics import r2_score
+import joblib
 
 # Page setup
 st.set_page_config(page_title="🏠 House Price Predictor", page_icon="🏡", layout="wide")
@@ -25,43 +26,20 @@ st.markdown("""
 
 # Cache model training
 @st.cache_resource
-def train_models():
-    df = pd.read_csv('house_price_train_dataset.csv')
-    if 'Distance_km' in df.columns:
-        df.rename(columns={'Distance_km': 'Distance_from_CityCentre_km'}, inplace=True)
+def load_resources():
+    df = pd.read_csv("house_price_train_dataset.csv")
 
-    city_encoder = LabelEncoder()
-    locality_encoder = LabelEncoder()
-    df['City_enc'] = city_encoder.fit_transform(df['City'])
-    df['Locality_enc'] = locality_encoder.fit_transform(df['Locality'])
+    if "Distance_km" in df.columns:
+        df.rename(columns={"Distance_km":"Distance_from_CityCentre_km"}, inplace=True)
 
-    features = [
-        'City_enc', 'Locality_enc', 'Distance_from_CityCentre_km',
-        'Area_sqft', 'BHK', 'Land_Price_per_sqft'
-    ]
-    target = 'Total_Price_INR'
-
-    X = df[features]
-    y = df[target]
-
-    X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.2, random_state=42)
-
-    models = {
-        "Linear Regression": LinearRegression(),
-        "Random Forest": RandomForestRegressor(n_estimators=100, random_state=42),
-        "Gradient Boosting": GradientBoostingRegressor(n_estimators=100, random_state=42)
-    }
-
-    r2_scores = {}
-    for name, model in models.items():
-        model.fit(X_train, y_train)
-        preds = model.predict(X_val)
-        r2_scores[name] = r2_score(y_val, preds)
-
+    model = joblib.load("house_price_model.pkl")
+    city_encoder = joblib.load("city_encoder.pkl")
+    locality_encoder = joblib.load("locality_encoder.pkl")
+    r2_scores = joblib.load("r2_scores.pkl")
+    features = joblib.load("features.pkl")
     best_model_name = max(r2_scores, key=r2_scores.get)
-    best_model = models[best_model_name]
 
-    return df, best_model, best_model_name, r2_scores, city_encoder, locality_encoder, features
+    return df, model, best_model_name, r2_scores, city_encoder, locality_encoder, features
 
 
 # Prediction helper
@@ -95,8 +73,8 @@ def get_predicted_house_options(city, budget, df, model, city_encoder, locality_
 def main():
     st.markdown('<h1 class="main-header">🏠 House Price Predictor</h1>', unsafe_allow_html=True)
 
-    with st.spinner("Training models and loading data..."):
-        df, best_model, best_model_name, r2_scores, city_encoder, locality_encoder, features = train_models()
+    with st.spinner("Loading model..."):
+        df, best_model, best_model_name, r2_scores, city_encoder, locality_encoder, features = load_resources()
         st.success(f"✅ Models ready! Best: *{best_model_name}*")
 
     # Sidebar
@@ -183,3 +161,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
