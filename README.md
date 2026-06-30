@@ -2,6 +2,9 @@
 
 A Streamlit web app that predicts house prices across Indian cities using machine learning. It trains and compares three regression models (Linear Regression, Random Forest, Gradient Boosting), automatically picks the best performer, and lets users search for houses within a budget or compare average prices between two cities.
 
+## Live Demo
+https://house-price-predictor-v.streamlit.app
+
 ## ✨ Features
 
 - **Multi-model training** — Linear Regression, Random Forest, and Gradient Boosting are trained and evaluated using R² score, with the best model auto-selected for predictions.
