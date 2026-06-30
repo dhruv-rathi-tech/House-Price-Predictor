@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>House Price Predictor</title>
+</head>
+<body>
+    <h1>House Price Prediction</h1>
+    <form method="post">
+        City: <input type="text" name="city" required><br><br>
+        Budget (INR): <input type="number" name="budget" required><br><br>
+        <input type="submit" value="Get Predictions">
+    </form>
+
+    {% if tables %}
+        <h2>Predicted Houses for {{ city }} within budget {{ budget }}</h2>
+        {{ tables|safe }}
+    {% endif %}
+    
+    {% if message %}
+      <p>{{ message }}</p>
+    {% endif %}
+</body>
+</html>
